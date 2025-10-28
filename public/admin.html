@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Painel Admin - ENEM+</title>
+  <meta name="description" content="Painel administrativo para gerenciamento de alunos e análise de desempenho ENEM+" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --background: 220 25% 97%;
+      --foreground: 220 15% 15%;
+      --card: 0 0% 100%;
+      --card-foreground: 220 15% 15%;
+      --primary: 217 91% 60%;
+      --primary-foreground: 0 0% 100%;
+      --primary-glow: 217 91% 75%;
+      --secondary: 220 20% 93%;
+      --secondary-foreground: 220 15% 20%;
+      --muted: 220 15% 95%;
+      --muted-foreground: 220 10% 45%;
+      --accent: 265 85% 65%;
+      --accent-foreground: 0 0% 100%;
+      --success: 142 71% 45%;
+      --success-foreground: 0 0% 100%;
+      --destructive: 0 84.2% 60.2%;
+      --destructive-foreground: 0 0% 100%;
+      --border: 220 15% 88%;
+      --input: 220 15% 92%;
+      --ring: 217 91% 60%;
+      --radius: 0.75rem;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, hsl(var(--background)), hsl(220 25% 95%));
+      color: hsl(var(--foreground));
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* Header */
+    .header {
+      background: hsl(var(--card) / 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid hsl(var(--border) / 0.5);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 4px hsl(220 15% 15% / 0.04);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px hsl(220 15% 15% / 0.08);
+    }
+
+    .logo svg {
+      width: 20px;
+      height: 20px;
+      color: white;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .welcome-text {
+      font-size: 0.875rem;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .welcome-text strong {
+      color: hsl(var(--foreground));
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid hsl(var(--border));
+      background: hsl(var(--card));
+      color: hsl(var(--foreground));
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      background: hsl(var(--muted));
+      box-shadow: 0 2px 8px hsl(220 15% 15% / 0.08);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      box-shadow: 0 4px 12px hsl(var(--primary) / 0.3);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, hsl(var(--success)), hsl(142 71% 40%));
+      color: white;
+      border: none;
+    }
+
+    .btn-icon {
+      padding: 0.5rem;
+      width: 32px;
+      height: 32px;
+      justify-content: center;
+    }
+
+    /* Cards */
+    .card {
+      background: linear-gradient(135deg, hsl(var(--card)), hsl(220 25% 98%));
+      border: 1px solid hsl(var(--border) / 0.5);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px hsl(220 15% 15% / 0.08);
+    }
+
+    /* Grid Layout */
+    .grid {
+      display: grid;
+      gap: 1.5rem;
+      padding: 1.5rem 0;
+    }
+
+    .grid-cols-2 {
+      grid-template-columns: 380px 1fr;
+    }
+
+    /* Inputs */
+    .input, .select {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid hsl(var(--input));
+      border-radius: calc(var(--radius) - 2px);
+      background: hsl(var(--card));
+      color: hsl(var(--foreground));
+      font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: hsl(var(--ring));
+      box-shadow: 0 0 0 3px hsl(var(--ring) / 0.1);
+    }
+
+    .label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.375rem;
+      color: hsl(var(--foreground));
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    /* User List */
+    .user-list {
+      max-height: calc(100vh - 400px);
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    .user-item {
+      padding: 1rem;
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: hsl(var(--card));
+    }
+
+    .user-item:hover {
+      background: hsl(var(--muted) / 0.5);
+      border-color: hsl(var(--primary) / 0.3);
+      box-shadow: 0 2px 8px hsl(220 15% 15% / 0.08);
+    }
+
+    .user-item.active {
+      background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 4px 12px hsl(220 15% 15% / 0.12);
+      transform: scale(1.02);
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, hsl(var(--primary) / 0.1), hsl(var(--accent) / 0.1));
+      flex-shrink: 0;
+    }
+
+    .user-item.active .user-avatar {
+      background: hsl(0 0% 100% / 0.2);
+    }
+
+    .user-info {
+      flex: 1;
+      margin-left: 0.75rem;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.125rem 0.5rem;
+      border-radius: calc(var(--radius) - 4px);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: hsl(var(--secondary));
+      color: hsl(var(--secondary-foreground));
+    }
+
+    .badge-primary {
+      background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+      color: white;
+    }
+
+    .badge-success {
+      background: hsl(var(--success));
+      color: white;
+    }
+
+    .badge-outline {
+      background: transparent;
+      border: 1px solid hsl(var(--border));
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .stat-card {
+      padding: 1rem;
+      border: 1px solid hsl(var(--border) / 0.5);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, hsl(var(--card)), hsl(var(--muted) / 0.2));
+      transition: all 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px hsl(220 15% 15% / 0.12);
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 4px 12px hsl(220 15% 15% / 0.08);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: hsl(var(--muted-foreground));
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: hsl(var(--foreground));
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid hsl(var(--border));
+    }
+
+    th {
+      background: hsl(var(--muted) / 0.3);
+      font-weight: 600;
+      color: hsl(var(--foreground));
+    }
+
+    tr:hover {
+      background: hsl(var(--muted) / 0.3);
+    }
+
+    /* Meta Section */
+    .meta-card {
+      padding: 1rem;
+      border: 1px solid hsl(var(--accent) / 0.2);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, hsl(var(--accent) / 0.05), hsl(var(--accent) / 0.1));
+      margin: 1rem 0;
+    }
+
+    .meta-empty {
+      padding: 1rem;
+      border: 1px dashed hsl(var(--border));
+      border-radius: var(--radius);
+      background: hsl(var(--muted) / 0.3);
+      text-align: center;
+      color: hsl(var(--muted-foreground));
+      font-size: 0.875rem;
+    }
+
+    .meta-history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem;
+      border-left: 2px solid hsl(var(--accent) / 0.3);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      background: hsl(var(--muted) / 0.3);
+      margin-bottom: 0.25rem;
+      font-size: 0.875rem;
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 1.5rem 0 1rem 0;
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    .section-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Empty States */
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+    }
+
+    .empty-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, hsl(var(--primary) / 0.1), hsl(var(--accent) / 0.1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+    }
+
+    /* Animations */
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-in {
+      animation: fade-in 0.3s ease-out;
+    }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--muted) / 0.5) 50%, hsl(var(--muted)) 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+      border-radius: var(--radius);
+    }
+
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Utilities */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-4 { gap: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mt-4 { margin-top: 1rem; }
+    .text-sm { font-size: 0.875rem; }
+    .text-xs { font-size: 0.75rem; }
+    .font-bold { font-weight: 700; }
+    .text-muted { color: hsl(var(--muted-foreground)); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: hsl(var(--muted));
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: hsl(var(--muted-foreground) / 0.3);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: hsl(var(--muted-foreground) / 0.5);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .grid-cols-2 {
+        grid-template-columns: 1fr;
+      }
+      
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      h1 {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="logo">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </div>
+          <div>
+            <h1>Painel Administrativo</h1>
+            <div id="welcome" class="welcome-text">Carregando sessão...</div>
+          </div>
+        </div>
+        <button id="logoutBtn" class="btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          Sair
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <div class="grid grid-cols-2">
+      <!-- Left Panel -->
+      <div class="animate-fade-in" style="display: flex; flex-direction: column; gap: 1rem; padding-top: 1.5rem;">
+        <!-- Create User Form -->
+        <div class="card">
+          <div class="section-header" style="margin-top: 0;">
+            <div class="section-icon" style="background: linear-gradient(135deg, hsl(var(--success)), hsl(142 71% 40%));">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </div>
+            <h3>Criar Usuário</h3>
+          </div>
+          
+          <form id="createUserForm">
+            <div class="form-group">
+              <label class="label">Nome de usuário</label>
+              <input type="text" id="newUsername" class="input" placeholder="joao123" required>
+            </div>
+            
+            <div class="form-group">
+              <label class="label">Senha</label>
+              <input type="password" id="newPassword" class="input" placeholder="••••••••" required>
+            </div>
+            
+            <div class="form-group">
+              <label class="label">Papel</label>
+              <select id="newRole" class="select">
+                <option value="user">Usuário</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+            
+            <button type="submit" class="btn btn-success" style="width: 100%;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Criar Usuário
+            </button>
+          </form>
+        </div>
+
+        <!-- User List -->
+        <div class="card">
+          <div class="flex items-center justify-between mb-4">
+            <div class="section-header" style="margin: 0;">
+              <div class="section-icon" style="background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                  <path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+              </div>
+              <h3>Lista de Usuários</h3>
+            </div>
+            <button id="refreshUsers" class="btn btn-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+            </button>
+          </div>
+          
+          <input type="text" id="filterUser" class="input mb-4" placeholder="Filtrar por nome...">
+          
+          <div id="userList" class="user-list">
+            <div class="skeleton" style="height: 64px; margin-bottom: 0.5rem;"></div>
+            <div class="skeleton" style="height: 64px; margin-bottom: 0.5rem;"></div>
+            <div class="skeleton" style="height: 64px; margin-bottom: 0.5rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel - User Detail -->
+      <div class="animate-fade-in" style="padding-top: 1.5rem; animation-delay: 0.1s;">
+        <div id="placeholder" class="card">
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" stroke-width="2">
+                <path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            </div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Selecione um usuário</h3>
+            <p class="text-muted">Clique em um usuário na lista à esquerda para ver o desempenho dele</p>
+          </div>
+        </div>
+
+        <div id="detailArea" class="card hidden">
+          <!-- User Header -->
+          <div class="flex items-center justify-between" style="padding-bottom: 1rem; border-bottom: 1px solid hsl(var(--border) / 0.5);">
+            <div>
+              <h2 id="userTitle" style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem;"></h2>
+              <p id="userMeta" class="text-sm text-muted"></p>
+            </div>
+            <button id="exportCsv" class="btn btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Exportar CSV
+            </button>
+          </div>
+
+          <!-- Meta Section -->
+          <div id="metaSection"></div>
+
+          <!-- Summary Cards -->
+          <div id="summaryCards" class="summary-grid"></div>
+
+          <!-- Week Filter -->
+          <div id="weekFilterSection" class="flex items-center gap-2 mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--muted-foreground))" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <label class="label" style="margin: 0;">Filtrar semana:</label>
+            <select id="weekFilter" class="select" style="width: 200px;">
+              <option value="">Todas</option>
+            </select>
+          </div>
+
+          <!-- Grouped Table -->
+          <div id="groupedTable"></div>
+
+          <!-- Raw Table -->
+          <div id="rawTable"></div>
+
+          <!-- Simulados -->
+          <div id="simuladosTable"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let currentUser = null;
+    let allUsers = [];
+    let registrosCache = [];
+    let simuladosCache = [];
+
+    // SVG Icons
+    const icons = {
+      clock: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+      check: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+      file: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>',
+      trending: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>',
+      list: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>',
+      target: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>',
+      user: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>',
+      award: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>'
+    };
+
+    // Utility Functions
+    function showToast(message, type = 'info') {
+      alert(message); // Simplified toast
+    }
+
+    function escapeCsv(v) {
+      if (v === null || v === undefined) return '';
+      const s = String(v).replace(/"/g, '""');
+      return /[,"\n]/.test(s) ? `"${s}"` : s;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      init();
+    });
+
+    async function init() {
+      await loadSession();
+      loadUsers();
+      
+      // Event Listeners
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.getElementById('refreshUsers').addEventListener('click', loadUsers);
+      document.getElementById('filterUser').addEventListener('input', (e) => filterUsers(e.target.value));
+      document.getElementById('createUserForm').addEventListener('submit', createUser);
+      document.getElementById('exportCsv').addEventListener('click', exportCSV);
+      document.getElementById('weekFilter').addEventListener('change', (e) => {
+        renderGroupedTable(registrosCache, e.target.value);
+      });
+    }
+
+    async function loadSession() {
+      try {
+        const res = await fetch('/me', { credentials: 'same-origin' });
+        const data = await res.json();
+        if (!data.logged) {
+          window.location.href = '/';
+          return;
+        }
+        document.getElementById('welcome').innerHTML = `Olá, <strong>${data.user.username}</strong> • ${data.user.role}`;
+      } catch (err) {
+        console.error('Erro /me', err);
+        showToast('Erro ao carregar sessão', 'error');
+      }
+    }
+
+    async function logout() {
+      await fetch('/logout', { method: 'POST', credentials: 'same-origin' });
+      window.location.href = '/';
+    }
+
+    async function loadUsers() {
+      const list = document.getElementById('userList');
+      list.innerHTML = '<div class="skeleton" style="height: 64px; margin-bottom: 0.5rem;"></div>'.repeat(3);
+      
+      try {
+        const res = await fetch('/users-list', { method: 'GET', credentials: 'same-origin' });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Erro');
+        allUsers = data.users || [];
+        renderUserList(allUsers);
+      } catch (err) {
+        console.error('Erro loadUsers:', err);
+        list.innerHTML = '<div class="text-sm text-muted" style="text-align: center; padding: 2rem;">Erro ao carregar usuários</div>';
+      }
+    }
+
+    function renderUserList(users) {
+      const list = document.getElementById('userList');
+      if (!users || users.length === 0) {
+        list.innerHTML = '<div class="text-sm text-muted" style="text-align: center; padding: 2rem;">Nenhum usuário encontrado</div>';
+        return;
+      }
+
+      list.innerHTML = users.map(u => `
+        <div class="user-item ${currentUser && currentUser.id === u.id ? 'active' : ''}" data-user-id="${u.id}">
+          <div class="flex items-center gap-2" style="flex: 1; min-width: 0;">
+            <div class="user-avatar">${icons.user}</div>
+            <div class="user-info">
+              <div class="user-name">${u.username}</div>
+              <span class="badge ${u.role === 'admin' ? 'badge-primary' : ''}">${u.role}</span>
+            </div>
+          </div>
+          <span class="text-xs text-muted" style="font-family: monospace;">#${u.id}</span>
+        </div>
+      `).join('');
+
+      // Add click handlers
+      document.querySelectorAll('.user-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const userId = parseInt(item.dataset.userId);
+          const user = allUsers.find(u => u.id === userId);
+          if (user) selectUser(user);
+        });
+      });
+    }
+
+    function filterUsers(query) {
+      const filtered = allUsers.filter(u => 
+        u.username.toLowerCase().includes(query.toLowerCase())
+      );
+      renderUserList(filtered);
+    }
+
+    async function createUser(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('newUsername').value.trim();
+      const password = document.getElementById('newPassword').value.trim();
+      const role = document.getElementById('newRole').value;
+
+      if (!username || !password) {
+        showToast('Preencha usuário e senha', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/add-user', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, role })
+        });
+        
+        const data = await res.json();
+        if (data.success) {
+          showToast('Usuário criado com sucesso!', 'success');
+          document.getElementById('createUserForm').reset();
+          await loadUsers();
+        } else {
+          showToast(data.message || 'Erro ao criar usuário', 'error');
+        }
+      } catch (err) {
+        console.error('Erro criarUsuario:', err);
+        showToast('Erro ao criar usuário', 'error');
+      }
+    }
+
+    async function selectUser(user) {
+      currentUser = user;
+      
+      // Update UI
+      document.querySelectorAll('.user-item').forEach(item => {
+        item.classList.toggle('active', parseInt(item.dataset.userId) === user.id);
+      });
+      
+      document.getElementById('placeholder').classList.add('hidden');
+      document.getElementById('detailArea').classList.remove('hidden');
+      document.getElementById('userTitle').textContent = `${user.username}`;
+      document.getElementById('userMeta').textContent = `ID: ${user.id} • Role: ${user.role}`;
+
+      // Load data
+      try {
+        const [regRes, simRes] = await Promise.all([
+          fetch('/registros/' + user.id, { credentials: 'same-origin' }),
+          fetch('/simulados/' + user.id, { credentials: 'same-origin' })
+        ]);
+
+        const regData = await regRes.json();
+        const simData = await simRes.json();
+
+        registrosCache = regData.success ? (regData.registros || []) : [];
+        simuladosCache = simData.success ? (simData.simulados || []) : [];
+
+        await loadUserMeta(user.id);
+        renderSummaryCards(registrosCache);
+        renderWeekFilter(registrosCache);
+        renderGroupedTable(registrosCache, '');
+        renderRawTable(registrosCache);
+        renderSimuladosTable(simuladosCache);
+      } catch (err) {
+        console.error('Erro ao carregar dados:', err);
+        showToast('Erro ao carregar dados', 'error');
+      }
+    }
+
+    async function loadUserMeta(userId) {
+      const section = document.getElementById('metaSection');
+      section.innerHTML = '<div class="skeleton" style="height: 100px; margin: 1rem 0;"></div>';
+
+      try {
+        const res = await fetch('/user-metas/' + userId, { credentials: 'same-origin' });
+        const data = await res.json();
+        
+        if (!data.success) throw new Error('Erro ao buscar metas');
+        
+        const metas = data.metas || [];
+        const metaAtiva = metas.find(m => m.status === 'ativa');
+        
+        const getHorasRestantes = (dataCriacao) => {
+          const criacao = new Date(dataCriacao);
+          const expiracao = new Date(criacao.getTime() + 24 * 60 * 60 * 1000);
+          return Math.max(0, Math.round((expiracao.getTime() - new Date().getTime()) / (60 * 60 * 1000)));
+        };
+
+        section.innerHTML = `
+          <div class="section-header">
+            <div class="section-icon" style="background: linear-gradient(135deg, hsl(var(--accent)), hsl(265 85% 60%));">
+              ${icons.target}
+            </div>
+            <h3>Meta do Aluno</h3>
+          </div>
+
+          ${metaAtiva ? `
+            <div class="meta-card">
+              <div class="flex items-center justify-between gap-4">
+                <div style="flex: 1;">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span style="font-size: 1.5rem; font-weight: 700; color: hsl(var(--accent));">${metaAtiva.meta_valor}</span>
+                  </div>
+                  <p class="text-sm text-muted mb-2">${metaAtiva.descricao || 'Meta atual'}</p>
+                  <p class="text-xs text-muted">Definida em ${new Date(metaAtiva.data_criacao).toLocaleDateString('pt-BR')}</p>
+                </div>
+                <span class="badge ${getHorasRestantes(metaAtiva.data_criacao) > 0 ? 'badge-success' : ''}">
+                  ${getHorasRestantes(metaAtiva.data_criacao) > 0 ? `Expira em ${getHorasRestantes(metaAtiva.data_criacao)}h` : 'Expirada'}
+                </span>
+              </div>
+            </div>
+          ` : `
+            <div class="meta-empty">Nenhuma meta ativa. Metas expiram após 24 horas.</div>
+          `}
+
+          <div class="flex gap-2 mt-4">
+            <input type="number" id="metaValor" class="input" placeholder="Meta (ex: minutos)" style="width: 160px;">
+            <input type="text" id="metaDesc" class="input" placeholder="Descrição (opcional)" style="flex: 1;">
+            <button id="setMetaBtn" class="btn btn-primary" style="white-space: nowrap;">Definir Meta</button>
+          </div>
+
+          ${metas.length > 0 ? `
+            <div style="margin-top: 1rem;">
+              <h4 class="text-sm font-bold mb-2 text-muted">Histórico de metas</h4>
+              <div style="max-height: 192px; overflow-y: auto;">
+                ${metas.slice(0, 10).map(m => `
+                  <div class="meta-history-item">
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold">${m.meta_valor}</span>
+                      <span class="text-muted">—</span>
+                      <span class="text-muted">${m.descricao || ''}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-muted">${new Date(m.data_criacao).toLocaleDateString('pt-BR')}</span>
+                      <span class="badge ${m.status === 'ativa' ? 'badge-success' : ''}">
+                        ${m.status === 'ativa' ? '● Ativa' : '● Expirada'}
+                      </span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        // Set meta button handler
+        document.getElementById('setMetaBtn').addEventListener('click', async () => {
+          const valor = Number(document.getElementById('metaValor').value);
+          const desc = document.getElementById('metaDesc').value.trim();
+
+          if (!valor || isNaN(valor)) {
+            showToast('Informe um valor numérico para a meta', 'error');
+            return;
+          }
+
+          try {
+            const res = await fetch('/set-meta', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ usuarioId: userId, meta_valor: valor, descricao: desc })
+            });
+            
+            const data = await res.json();
+            if (data.success) {
+              showToast('Meta definida com sucesso! (Expira em 24 horas)', 'success');
+              document.getElementById('metaValor').value = '';
+              document.getElementById('metaDesc').value = '';
+              await loadUserMeta(userId);
+            } else {
+              showToast(data.message || 'Erro ao definir meta', 'error');
+            }
+          } catch (err) {
+            console.error('Erro setMeta', err);
+            showToast('Erro ao definir meta', 'error');
+          }
+        });
+      } catch (err) {
+        console.error('Erro loadUserMeta', err);
+        section.innerHTML = '<div class="text-sm text-muted">Erro ao carregar metas</div>';
+      }
+    }
+
+    function renderSummaryCards(registros) {
+      const totalTempo = registros.reduce((s, r) => s + (Number(r.tempo_liquido) || 0), 0);
+      const totalAcertos = registros.reduce((s, r) => s + (Number(r.acertos) || 0), 0);
+      const totalQuestoes = registros.reduce((s, r) => s + (Number(r.total) || 0), 0);
+      const avgRend = registros.length ? registros.reduce((s, r) => s + (Number(r.rendimento) || 0), 0) / registros.length : 0;
+
+      const stats = [
+        { icon: icons.clock, label: 'Tempo total', value: `${Math.round(totalTempo)} min`, gradient: 'linear-gradient(135deg, hsl(217 91% 60%), hsl(195 100% 60%))' },
+        { icon: icons.check, label: 'Total Acertos', value: totalAcertos, gradient: 'linear-gradient(135deg, hsl(142 71% 45%), hsl(142 71% 35%))' },
+        { icon: icons.file, label: 'Total Questões', value: totalQuestoes, gradient: 'linear-gradient(135deg, hsl(265 85% 65%), hsl(280 85% 65%))' },
+        { icon: icons.trending, label: 'Média Rendimento', value: `${avgRend.toFixed(1)}%`, gradient: 'linear-gradient(135deg, hsl(25 95% 60%), hsl(0 84% 60%))' },
+        { icon: icons.list, label: 'Entradas', value: registros.length, gradient: 'linear-gradient(135deg, hsl(245 85% 65%), hsl(265 85% 65%))' }
+      ];
+
+      document.getElementById('summaryCards').innerHTML = stats.map(stat => `
+        <div class="stat-card">
+          <div class="stat-icon" style="background: ${stat.gradient};">${stat.icon}</div>
+          <div class="stat-label">${stat.label}</div>
+          <div class="stat-value">${stat.value}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderWeekFilter(registros) {
+      const weeks = Array.from(new Set(
+        registros.map(r => Number(r.semana) || 0).filter(n => n > 0)
+      )).sort((a, b) => a - b);
+
+      const select = document.getElementById('weekFilter');
+      select.innerHTML = '<option value="">Todas</option>' + 
+        weeks.map(w => `<option value="${w}">Semana ${w}</option>`).join('');
+    }
+
+    function renderGroupedTable(registros, weekFilter) {
+      const filtered = weekFilter ? registros.filter(r => String(r.semana) === String(weekFilter)) : registros;
+      const map = {};
+      
+      filtered.forEach(r => {
+        const w = r.semana || 0;
+        const m = r.materia || '—';
+        map[w] = map[w] || {};
+        map[w][m] = map[w][m] || { tempo: 0, acertos: 0, total: 0, rendSum: 0, entries: 0 };
+        map[w][m].tempo += Number(r.tempo_liquido) || 0;
+        map[w][m].acertos += Number(r.acertos) || 0;
+        map[w][m].total += Number(r.total) || 0;
+        map[w][m].rendSum += Number(r.rendimento) || 0;
+        map[w][m].entries += 1;
+      });
+
+      const container = document.getElementById('groupedTable');
+      
+      if (Object.keys(map).length === 0) {
+        container.innerHTML = '<div class="meta-empty">Sem registros para o filtro selecionado</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="section-header">
+          <h3>Registros Agrupados</h3>
+        </div>
+        ${Object.keys(map).sort((a, b) => Number(a) - Number(b)).map(sem => `
+          <div class="card" style="margin-bottom: 1rem; padding: 0; overflow: hidden;">
+            <div style="background: linear-gradient(135deg, hsl(var(--primary) / 0.1), hsl(var(--accent) / 0.1)); padding: 0.75rem 1rem; border-bottom: 1px solid hsl(var(--border) / 0.5);">
+              <span class="badge badge-primary">Semana ${sem}</span>
+            </div>
+            <div style="overflow-x: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Matéria</th>
+                    <th style="text-align: right;">Tempo (min)</th>
+                    <th style="text-align: right;">Acertos</th>
+                    <th style="text-align: right;">Total Questões</th>
+                    <th style="text-align: right;">Média Rend. (%)</th>
+                    <th style="text-align: right;">Entradas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${Object.keys(map[Number(sem)]).sort().map(mat => {
+                    const g = map[Number(sem)][mat];
+                    const rendAvg = g.entries ? (g.rendSum / g.entries) : 0;
+                    return `
+                      <tr>
+                        <td style="font-weight: 500;">${mat}</td>
+                        <td style="text-align: right;">${Math.round(g.tempo)}</td>
+                        <td style="text-align: right;">${g.acertos}</td>
+                        <td style="text-align: right;">${g.total}</td>
+                        <td style="text-align: right;">
+                          <span class="badge ${rendAvg >= 70 ? 'badge-success' : ''}">${rendAvg.toFixed(1)}%</span>
+                        </td>
+                        <td style="text-align: right;">${g.entries}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderRawTable(registros) {
+      const container = document.getElementById('rawTable');
+      
+      if (!registros || registros.length === 0) {
+        container.innerHTML = `
+          <div class="section-header">
+            <div class="section-icon" style="background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));">
+              ${icons.file}
+            </div>
+            <h3>Registros Detalhados</h3>
+          </div>
+          <div class="meta-empty">Sem registros</div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="section-header">
+          <div class="section-icon" style="background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));">
+            ${icons.file}
+          </div>
+          <h3>Registros Detalhados</h3>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Data</th><th>Semana</th><th>Dia</th><th>Matéria</th>
+                  <th>Teoria</th><th>Exercício</th><th>Correção</th><th>Revisão</th>
+                  <th>Tempo (min)</th><th>Acertos</th><th>Total</th><th>Rend. (%)</th><th>Assuntos</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${registros.map(r => {
+                  let assuntos = [];
+                  try {
+                    if (r.assuntos) {
+                      const parsed = JSON.parse(r.assuntos);
+                      if (Array.isArray(parsed)) assuntos = parsed;
+                    }
+                  } catch (e) {}
+
+                  return `
+                    <tr>
+                      <td style="font-family: monospace; font-size: 0.75rem;">${r.id}</td>
+                      <td>${r.data_envio ? new Date(r.data_envio).toLocaleDateString('pt-BR') : '—'}</td>
+                      <td>${r.semana || '—'}</td>
+                      <td>${r.dia || '—'}</td>
+                      <td style="font-weight: 500;">${r.materia || '—'}</td>
+                      <td>${r.teoria || 0}</td>
+                      <td>${r.exercicio || 0}</td>
+                      <td>${r.correcao || 0}</td>
+                      <td>${r.revisao || 0}</td>
+                      <td>${Math.round(r.tempo_liquido || 0)}</td>
+                      <td>${r.acertos || 0}</td>
+                      <td>${r.total || 0}</td>
+                      <td><span class="badge ${r.rendimento >= 70 ? 'badge-success' : ''}">${r.rendimento?.toFixed(1) || 0}%</span></td>
+                      <td>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.25rem; max-width: 300px;">
+                          ${assuntos.map(a => `<span class="badge badge-outline">${a}</span>`).join('')}
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSimuladosTable(simulados) {
+      const container = document.getElementById('simuladosTable');
+      
+      if (!simulados || simulados.length === 0) {
+        container.innerHTML = `
+          <div class="section-header">
+            <div class="section-icon" style="background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));">
+              ${icons.award}
+            </div>
+            <h3>Simulados</h3>
+          </div>
+          <div class="meta-empty">Nenhum simulado registrado</div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="section-header">
+          <div class="section-icon" style="background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));">
+            ${icons.award}
+          </div>
+          <h3>Simulados</h3>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th><th>Nome</th>
+                  <th style="text-align: right;">Linguagens</th>
+                  <th style="text-align: right;">Humanas</th>
+                  <th style="text-align: right;">Exatas</th>
+                  <th style="text-align: right;">Natureza</th>
+                  <th style="text-align: right;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${simulados.map(s => {
+                  const total = (s.linguagens || 0) + (s.humanas || 0) + (s.exatas || 0) + (s.natureza || 0);
+                  const percentual = (total / 180) * 100;
+                  
+                  return `
+                    <tr>
+                      <td>${s.data_envio ? new Date(s.data_envio).toLocaleDateString('pt-BR') : '—'}</td>
+                      <td style="font-weight: 500;">${s.nome_simulado || '—'}</td>
+                      <td style="text-align: right;">${s.linguagens || 0}</td>
+                      <td style="text-align: right;">${s.humanas || 0}</td>
+                      <td style="text-align: right;">${s.exatas || 0}</td>
+                      <td style="text-align: right;">${s.natureza || 0}</td>
+                      <td style="text-align: right;">
+                        <span style="font-weight: 700; margin-right: 0.5rem;">${total}/180</span>
+                        <span class="badge ${percentual >= 60 ? 'badge-success' : ''}">${percentual.toFixed(0)}%</span>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportCSV() {
+      if (!currentUser) {
+        showToast('Selecione um usuário', 'error');
+        return;
+      }
+      
+      const rows = registrosCache;
+      if (!rows || rows.length === 0) {
+        showToast('Sem registros para exportar', 'error');
+        return;
+      }
+      
+      const cols = ['id','data_envio','semana','dia','materia','teoria','exercicio','correcao','revisao','tempo_liquido','acertos','total','rendimento','assuntos'];
+      
+      const csv = [cols.join(',')].concat(rows.map(r => {
+        return cols.map(c => {
+          let value = r[c];
+          if (c === 'assuntos' && value) {
+            try {
+              const assuntosArray = JSON.parse(value);
+              if (Array.isArray(assuntosArray)) {
+                value = assuntosArray.join('; ');
+              }
+            } catch (e) {
+              value = '';
+            }
+          }
+          return escapeCsv(value);
+        }).join(',');
+      }));
+      
+      const blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentUser.username || 'aluno'}_registros.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

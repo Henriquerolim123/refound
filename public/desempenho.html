@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ENEM+ - Meu Desempenho</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* Estilos base do aluno.html adaptados */
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary: #8b5cf6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #1f2937;
+      --text-secondary: #6b7280;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+      --border: #e5e7eb;
+      --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      color: var(--text);
+      background-color: var(--bg);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 1rem 0;
+      box-shadow: var(--shadow);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      font-size: 2rem;
+    }
+
+    .logo-text h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .welcome-text {
+      font-size: 0.875rem;
+      opacity: 0.9;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: white;
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #f3f4f6;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .small {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    main {
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 0.5rem;
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .grid-inputs {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .input-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .input-field {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      font-size: 1rem;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .input-field:read-only {
+      background-color: #f9fafb;
+      color: var(--text-secondary);
+    }
+
+    .section-divider {
+      border: 0;
+      height: 1px;
+      background: var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .message {
+      padding: 0.75rem;
+      border-radius: 0.375rem;
+      margin-top: 1rem;
+      font-size: 0.875rem;
+    }
+
+    .message.success {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .message.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .animate-scale {
+      animation: scaleIn 0.2s ease;
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Novos estilos para a página de desempenho */
+    .filtro-periodo {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+      .chart-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background: var(--card-bg);
+      border-radius: 0.5rem;
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      min-height: 400px;
+    }
+
+    .chart-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: 0.5rem;
+      box-shadow: var(--shadow);
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* Estilos para os gráficos */
+    .chart-section {
+      margin-top: 2rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <div class="logo-area">
+          <div class="logo-icon">🏆</div>
+          <div class="logo-text">
+            <h1>ENEM+</h1>
+            <p class="welcome-text" id="welcome">Carregando...</p>
+          </div>
+        </div>
+        <div>
+          <button class="btn" id="dashboardBtn">
+            <span class="icon">🏠</span>
+            Dashboard
+          </button>
+          <button class="btn" id="logoutBtn">
+            <span class="icon">🚪</span>
+            Sair
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h2>Meu Desempenho</h2>
+      <p class="small">Visualize seu progresso ao longo do tempo</p>
+
+      <div class="filtro-periodo">
+        <label for="periodoSelect" class="input-label">Selecionar Período:</label>
+        <select id="periodoSelect" class="input-field">
+          <option value="todas">Todas as semanas</option>
+          <!-- As opções de semanas serão preenchidas via JavaScript -->
+        </select>
+        <button id="atualizarBtn" class="btn btn-primary">Atualizar</button>
+      </div>
+
+      <div class="stats-grid" id="statsGrid">
+        <!-- Estatísticas resumidas serão preenchidas aqui -->
+      </div>
+
+      <!-- Seção de Estudos Diários -->
+      <div class="chart-section">
+        <h3 class="section-title">📚 Estudos Diários</h3>
+        
+        <div class="chart-container">
+          <div class="chart-card">
+            <h3 class="chart-title">Tempo de Estudo por Matéria</h3>
+            <canvas id="materiasChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Rendimento por Matéria (%)</h3>
+            <canvas id="rendimentoMateriasChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-card">
+            <h3 class="chart-title">Distribuição de Tempo por Matéria</h3>
+            <canvas id="distribuicaoTempoChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Evolução Semanal por Matéria</h3>
+            <canvas id="evolucaoMateriasChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção de Simulados - MODIFICADA para ficar igual ao código 2 -->
+      <div class="chart-section">
+        <h3 class="section-title">📝 Simulados</h3>
+        
+        <div class="chart-container">
+          <div class="chart-card">
+            <h3 class="chart-title">Acertos em Exatas</h3>
+            <canvas id="acertosExatasChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Acertos em Humanas</h3>
+            <canvas id="acertosHumanasChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-card">
+            <h3 class="chart-title">Acertos em Linguagens</h3>
+            <canvas id="acertosLinguagensChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Acertos em Natureza</h3>
+            <canvas id="acertosNaturezaChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-card">
+            <h3 class="chart-title">Acertos Totais</h3>
+            <canvas id="acertosTotaisChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="filtro-periodo">
+              <label for="simuladoSelect" class="input-label">Selecionar Simulado:</label>
+              <select id="simuladoSelect" class="input-field">
+                <!-- As opções de simulados serão preenchidas via JavaScript -->
+              </select>
+            </div>
+            <h3 class="chart-title">Radar de Competências</h3>
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let user = null;
+    let registros = [];
+    let simulados = [];
+    let charts = {};
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await carregarUser();
+      await carregarRegistros();
+      await carregarSimulados();
+      preencherFiltroSemana();
+      atualizarEstatisticas();
+      renderizarGraficosEstudos();
+      renderizarGraficosSimulados();
+
+      document.getElementById('atualizarBtn').addEventListener('click', async () => {
+        await carregarRegistros();
+        await carregarSimulados();
+        atualizarEstatisticas();
+        renderizarGraficosEstudos();
+        renderizarGraficosSimulados();
+      });
+
+      // Adicionar event listener para o seletor de simulados
+      document.getElementById('simuladoSelect').addEventListener('change', () => {
+        renderizarRadar();
+      });
+
+      document.getElementById('dashboardBtn').addEventListener('click', () => {
+        window.location.href = 'dashboard.html';
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        try {
+          await fetch("/logout", { method: "POST" });
+          window.location.href = "/";
+        } catch (error) {
+          console.error("Erro ao fazer logout:", error);
+        }
+      });
+    });
+
+    async function carregarUser() {
+      try {
+        const res = await fetch("/me");
+        const data = await res.json();
+        if (!data.logged) {
+          window.location.href = "/";
+          return;
+        }
+        user = data.user;
+        document.getElementById("welcome").textContent = `Olá, ${user.username} 👋`;
+      } catch (error) {
+        console.error("Erro ao carregar usuário:", error);
+        document.getElementById("welcome").textContent = "Olá, Estudante ENEM+ 👋";
+      }
+    }
+
+    async function carregarRegistros() {
+      try {
+        const res = await fetch("/meus-registros", { credentials: 'same-origin' });
+        const data = await res.json();
+        if (data.success) {
+          registros = data.registros || [];
+        } else {
+          console.error('Erro ao carregar registros:', data.message);
+        }
+      } catch (error) {
+        console.error('Erro ao carregar registros:', error);
+      }
+    }
+
+    async function carregarSimulados() {
+      try {
+        const res = await fetch("/meus-simulados");
+        const data = await res.json();
+        if (data.success) {
+          simulados = data.simulados || [];
+        } else {
+          console.error('Erro ao carregar simulados:', data.message);
+        }
+      } catch (error) {
+        console.error('Erro ao carregar simulados:', error);
+      }
+    }
+
+    function preencherFiltroSemana() {
+      const select = document.getElementById('periodoSelect');
+      // Obter semanas únicas dos registros
+      const semanas = [...new Set(registros.map(r => r.semana))].sort((a, b) => a - b);
+      // Limpar opções existentes (exceto a primeira)
+      select.innerHTML = '<option value="todas">Todas as semanas</option>';
+      semanas.forEach(semana => {
+        const option = document.createElement('option');
+        option.value = semana;
+        option.textContent = `Semana ${semana}`;
+        select.appendChild(option);
+      });
+    }
+
+    function atualizarEstatisticas() {
+      const periodoSelect = document.getElementById('periodoSelect');
+      const semanaFiltro = periodoSelect.value;
+
+      let registrosFiltrados = registros;
+      if (semanaFiltro !== 'todas') {
+        registrosFiltrados = registros.filter(r => r.semana == semanaFiltro);
+      }
+
+      const totalTempo = registrosFiltrados.reduce((sum, r) => sum + (r.tempo_liquido || 0), 0);
+      const totalAcertos = registrosFiltrados.reduce((sum, r) => sum + (r.acertos || 0), 0);
+      const totalQuestoes = registrosFiltrados.reduce((sum, r) => sum + (r.total || 0), 0);
+      const rendimentoTotal = totalQuestoes > 0 ? (totalAcertos / totalQuestoes) * 100 : 0;
+
+      const statsGrid = document.getElementById('statsGrid');
+      statsGrid.innerHTML = `
+        <div class="stat-card">
+          <div class="stat-value">${Math.round(totalTempo)}</div>
+          <div class="stat-label">Tempo Total (min)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${totalAcertos}</div>
+          <div class="stat-label">Acertos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${totalQuestoes}</div>
+          <div class="stat-label">Questões Totais</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${rendimentoTotal.toFixed(1)}%</div>
+          <div class="stat-label">Rendimento</div>
+        </div>
+      `;
+    }
+
+    function renderizarGraficosEstudos() {
+      if (!registros || registros.length === 0) return;
+
+      // Gráfico de Tempo por Matéria
+      renderizarTempoPorMateria();
+      
+      // Gráfico de Rendimento por Matéria
+      renderizarRendimentoPorMateria();
+      
+      // Gráfico de Distribuição de Tempo
+      renderizarDistribuicaoTempo();
+      
+      // Gráfico de Evolução Semanal por Matéria
+      renderizarEvolucaoMaterias();
+    }
+
+    function renderizarGraficosSimulados() {
+      if (!simulados || simulados.length === 0) return;
+
+      // Preencher seletor de simulados para o radar
+      preencherSeletorSimulados();
+      
+      // Gráficos de barras
+      renderizarAcertosExatas();
+      renderizarAcertosHumanas();
+      renderizarAcertosLinguagens();
+      renderizarAcertosNatureza();
+      renderizarAcertosTotais();
+      
+      // Gráfico de Radar
+      renderizarRadar();
+    }
+
+    function preencherSeletorSimulados() {
+      const select = document.getElementById('simuladoSelect');
+      select.innerHTML = '';
+      
+      simulados.forEach((simulado, index) => {
+        const option = document.createElement('option');
+        option.value = index;
+        option.textContent = simulado.nome_simulado || `Simulado ${index + 1}`;
+        select.appendChild(option);
+      });
+    }
+
+    function renderizarAcertosExatas() {
+      const ctx = document.getElementById('acertosExatasChart').getContext('2d');
+      
+      if (charts.acertosExatasChart) {
+        charts.acertosExatasChart.destroy();
+      }
+
+      // Ordenar simulados por data
+      const simuladosOrdenados = [...simulados].sort((a, b) => new Date(a.data_envio) - new Date(b.data_envio));
+      
+      charts.acertosExatasChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: simuladosOrdenados.map(s => s.nome_simulado || 'Simulado'),
+          datasets: [{
+            label: 'Acertos em Exatas',
+            data: simuladosOrdenados.map(s => s.exatas),
+            backgroundColor: 'rgba(245, 158, 11, 0.7)',
+            borderColor: 'rgba(245, 158, 11, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 45,
+              title: {
+                display: true,
+                text: 'Acertos'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarAcertosHumanas() {
+      const ctx = document.getElementById('acertosHumanasChart').getContext('2d');
+      
+      if (charts.acertosHumanasChart) {
+        charts.acertosHumanasChart.destroy();
+      }
+
+      // Ordenar simulados por data
+      const simuladosOrdenados = [...simulados].sort((a, b) => new Date(a.data_envio) - new Date(b.data_envio));
+      
+      charts.acertosHumanasChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: simuladosOrdenados.map(s => s.nome_simulado || 'Simulado'),
+          datasets: [{
+            label: 'Acertos em Humanas',
+            data: simuladosOrdenados.map(s => s.humanas),
+            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+            borderColor: 'rgba(16, 185, 129, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 45,
+              title: {
+                display: true,
+                text: 'Acertos'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarAcertosLinguagens() {
+      const ctx = document.getElementById('acertosLinguagensChart').getContext('2d');
+      
+      if (charts.acertosLinguagensChart) {
+        charts.acertosLinguagensChart.destroy();
+      }
+
+      // Ordenar simulados por data
+      const simuladosOrdenados = [...simulados].sort((a, b) => new Date(a.data_envio) - new Date(b.data_envio));
+      
+      charts.acertosLinguagensChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: simuladosOrdenados.map(s => s.nome_simulado || 'Simulado'),
+          datasets: [{
+            label: 'Acertos em Linguagens',
+            data: simuladosOrdenados.map(s => s.linguagens),
+            backgroundColor: 'rgba(59, 130, 246, 0.7)',
+            borderColor: 'rgba(59, 130, 246, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 45,
+              title: {
+                display: true,
+                text: 'Acertos'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarAcertosNatureza() {
+      const ctx = document.getElementById('acertosNaturezaChart').getContext('2d');
+      
+      if (charts.acertosNaturezaChart) {
+        charts.acertosNaturezaChart.destroy();
+      }
+
+      // Ordenar simulados por data
+      const simuladosOrdenados = [...simulados].sort((a, b) => new Date(a.data_envio) - new Date(b.data_envio));
+      
+      charts.acertosNaturezaChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: simuladosOrdenados.map(s => s.nome_simulado || 'Simulado'),
+          datasets: [{
+            label: 'Acertos em Natureza',
+            data: simuladosOrdenados.map(s => s.natureza),
+            backgroundColor: 'rgba(139, 92, 246, 0.7)',
+            borderColor: 'rgba(139, 92, 246, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 45,
+              title: {
+                display: true,
+                text: 'Acertos'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarAcertosTotais() {
+      const ctx = document.getElementById('acertosTotaisChart').getContext('2d');
+      
+      if (charts.acertosTotaisChart) {
+        charts.acertosTotaisChart.destroy();
+      }
+
+      // Ordenar simulados por data
+      const simuladosOrdenados = [...simulados].sort((a, b) => new Date(a.data_envio) - new Date(b.data_envio));
+      
+      charts.acertosTotaisChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: simuladosOrdenados.map(s => s.nome_simulado || 'Simulado'),
+          datasets: [{
+            label: 'Acertos Totais',
+            data: simuladosOrdenados.map(s => s.linguagens + s.humanas + s.exatas + s.natureza),
+            backgroundColor: 'rgba(239, 68, 68, 0.7)',
+            borderColor: 'rgba(239, 68, 68, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 180,
+              title: {
+                display: true,
+                text: 'Acertos'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarRadar() {
+      if (simulados.length === 0) return;
+      
+      const select = document.getElementById('simuladoSelect');
+      const selectedIndex = parseInt(select.value) || 0;
+      const simuladoSelecionado = simulados[selectedIndex];
+      
+      const ctx = document.getElementById('radarChart').getContext('2d');
+      
+      if (charts.radarChart) {
+        charts.radarChart.destroy();
+      }
+
+      charts.radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['Linguagens', 'Humanas', 'Exatas', 'Natureza'],
+          datasets: [{
+            label: `Desempenho - ${simuladoSelecionado.nome_simulado || 'Simulado'}`,
+            data: [
+              simuladoSelecionado.linguagens,
+              simuladoSelecionado.humanas,
+              simuladoSelecionado.exatas,
+              simuladoSelecionado.natureza
+            ],
+            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+            borderColor: 'rgba(59, 130, 246, 1)',
+            borderWidth: 2,
+            pointBackgroundColor: 'rgba(59, 130, 246, 1)'
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            r: {
+              beginAtZero: true,
+              max: 45,
+              ticks: {
+                stepSize: 5
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Funções dos gráficos de estudos (mantidas do código original)
+    function renderizarTempoPorMateria() {
+      const materias = {};
+      
+      registros.forEach(registro => {
+        const materia = registro.materia;
+        const tempo = registro.tempo_liquido || 0;
+        
+        if (!materias[materia]) {
+          materias[materia] = 0;
+        }
+        materias[materia] += tempo;
+      });
+
+      const ctx = document.getElementById('materiasChart').getContext('2d');
+      
+      if (charts.materiasChart) {
+        charts.materiasChart.destroy();
+      }
+
+      charts.materiasChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(materias),
+          datasets: [{
+            label: 'Tempo Total (minutos)',
+            data: Object.values(materias),
+            backgroundColor: [
+              'rgba(59, 130, 246, 0.7)',
+              'rgba(139, 92, 246, 0.7)',
+              'rgba(236, 72, 153, 0.7)',
+              'rgba(16, 185, 129, 0.7)',
+              'rgba(245, 158, 11, 0.7)',
+              'rgba(20, 184, 166, 0.7)',
+              'rgba(99, 102, 241, 0.7)',
+              'rgba(168, 85, 247, 0.7)',
+              'rgba(244, 63, 94, 0.7)'
+            ],
+            borderColor: [
+              'rgba(59, 130, 246, 1)',
+              'rgba(139, 92, 246, 1)',
+              'rgba(236, 72, 153, 1)',
+              'rgba(16, 185, 129, 1)',
+              'rgba(245, 158, 11, 1)',
+              'rgba(20, 184, 166, 1)',
+              'rgba(99, 102, 241, 1)',
+              'rgba(168, 85, 247, 1)',
+              'rgba(244, 63, 94, 1)'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Tempo (minutos)'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarRendimentoPorMateria() {
+      const rendimentos = {};
+      const contagens = {};
+      
+      registros.forEach(registro => {
+        const materia = registro.materia;
+        const rendimento = registro.rendimento || 0;
+        
+        if (!rendimentos[materia]) {
+          rendimentos[materia] = 0;
+          contagens[materia] = 0;
+        }
+        rendimentos[materia] += rendimento;
+        contagens[materia]++;
+      });
+
+      // Calcular média de rendimento por matéria
+      Object.keys(rendimentos).forEach(materia => {
+        rendimentos[materia] = rendimentos[materia] / contagens[materia];
+      });
+
+      const ctx = document.getElementById('rendimentoMateriasChart').getContext('2d');
+      
+      if (charts.rendimentoMateriasChart) {
+        charts.rendimentoMateriasChart.destroy();
+      }
+
+      charts.rendimentoMateriasChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(rendimentos),
+          datasets: [{
+            label: 'Rendimento Médio (%)',
+            data: Object.values(rendimentos),
+            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+            borderColor: 'rgba(16, 185, 129, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              title: {
+                display: true,
+                text: 'Rendimento (%)'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarDistribuicaoTempo() {
+      const materias = {};
+      
+      registros.forEach(registro => {
+        const materia = registro.materia;
+        const tempo = registro.tempo_liquido || 0;
+        
+        if (!materias[materia]) {
+          materias[materia] = 0;
+        }
+        materias[materia] += tempo;
+      });
+
+      const ctx = document.getElementById('distribuicaoTempoChart').getContext('2d');
+      
+      if (charts.distribuicaoTempoChart) {
+        charts.distribuicaoTempoChart.destroy();
+      }
+
+      charts.distribuicaoTempoChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(materias),
+          datasets: [{
+            data: Object.values(materias),
+            backgroundColor: [
+              'rgba(59, 130, 246, 0.7)',
+              'rgba(139, 92, 246, 0.7)',
+              'rgba(236, 72, 153, 0.7)',
+              'rgba(16, 185, 129, 0.7)',
+              'rgba(245, 158, 11, 0.7)',
+              'rgba(20, 184, 166, 0.7)',
+              'rgba(99, 102, 241, 0.7)',
+              'rgba(168, 85, 247, 0.7)',
+              'rgba(244, 63, 94, 0.7)'
+            ],
+            borderColor: [
+              'rgba(59, 130, 246, 1)',
+              'rgba(139, 92, 246, 1)',
+              'rgba(236, 72, 153, 1)',
+              'rgba(16, 185, 129, 1)',
+              'rgba(245, 158, 11, 1)',
+              'rgba(20, 184, 166, 1)',
+              'rgba(99, 102, 241, 1)',
+              'rgba(168, 85, 247, 1)',
+              'rgba(244, 63, 94, 1)'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: 'right',
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarEvolucaoMaterias() {
+      // Agrupar por semana e matéria
+      const semanas = [...new Set(registros.map(r => r.semana))].sort((a, b) => a - b);
+      const materias = [...new Set(registros.map(r => r.materia))];
+      
+      const datasets = materias.map(materia => {
+        const data = semanas.map(semana => {
+          const registrosSemana = registros.filter(r => r.semana === semana && r.materia === materia);
+          return registrosSemana.reduce((sum, r) => sum + (r.tempo_liquido || 0), 0);
+        });
+        
+        return {
+          label: materia,
+          data: data,
+          borderColor: getRandomColor(),
+          backgroundColor: 'transparent',
+          tension: 0.3
+        };
+      });
+
+      const ctx = document.getElementById('evolucaoMateriasChart').getContext('2d');
+      
+      if (charts.evolucaoMateriasChart) {
+        charts.evolucaoMateriasChart.destroy();
+      }
+
+      charts.evolucaoMateriasChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: semanas.map(s => `Semana ${s}`),
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Tempo (minutos)'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Função auxiliar para gerar cores aleatórias
+    function getRandomColor() {
+      const letters = '0123456789ABCDEF';
+      let color = '#';
+      for (let i = 0; i < 6; i++) {
+        color += letters[Math.floor(Math.random() * 16)];
+      }
+      return color;
+    }
+  </script>
+</body>
+</html>
